@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TUVN - Monitoreo de Temperatura</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+    <style>
+        /* (Se mantiene el código CSS completo de la respuesta anterior para el diseño) */
+        :root {
+            --color-fondo-oscuro: #121212;
+            --color-fondo-tarjeta: #FFFFFF;
+            --color-texto-claro: #FFFFFF;
+            --color-texto-oscuro: #333333;
+            --color-acento-rojo: #E63946;
+            --color-linea-separadora: #2C2C2C;
+            --fuente-principal: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--fuente-principal);
+            background-color: var(--color-fondo-oscuro);
+            color: var(--color-texto-claro);
+            min-height: 100vh;
+        }
+
+        /* CABECERA */
+        .header-main {
+            background-color: #000000;
+            padding: 10px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo {
+            width: 40px;
+            height: 40px;
+            background-color: var(--color-acento-rojo);
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-right: 15px;
+        }
+
+        .title-section h1 {
+            font-size: 1.2em;
+            margin-bottom: 2px;
+        }
+
+        .title-section p {
+            font-size: 0.8em;
+            color: #AAAAAA;
+        }
+
+        #status-button {
+            background-color: var(--color-acento-rojo);
+            color: var(--color-texto-claro);
+            border: none;
+            padding: 5px 12px;
+            border-radius: 5px;
+            font-size: 0.8em;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        /* BARRA INFERIOR */
+        .info-bar {
+            background-color: var(--color-acento-rojo);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px 40px;
+            font-size: 0.85em;
+        }
+        
+        .info-bar span {
+            display: flex;
+            align-items: center;
+        }
+
+        .info-bar i {
+            margin-right: 5px;
+        }
+
+        /* CONTENIDO PRINCIPAL */
+        .main-content {
+            padding: 40px;
+        }
+
+        .monitoreo-header h2 {
+            font-size: 1.8em;
+            margin-bottom: 5px;
+        }
+
+        .monitoreo-header p {
+            font-size: 1em;
+            color: #AAAAAA;
+            margin-bottom: 20px;
+        }
+
+        /* TARJETAS DE SENSORES */
+        .sensor-grid {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .sensor-card {
+            background-color: var(--color-fondo-tarjeta);
+            color: var(--color-texto-oscuro);
+            border-radius: 12px;
+            padding: 20px;
+            width: 25%;
+            min-width: 250px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        .card-header i {
+            color: var(--color-acento-rojo);
+            font-size: 1.2em;
+        }
+
+        .temperature-display {
+            font-size: 3em;
+            font-weight: 300;
+            margin: 10px 0;
+            line-height: 1;
+        }
+
+        .temperature-display span {
+            color: #CCCCCC;
+        }
+        
+        .temp-icon-wrapper {
+            background-color: #F0F0F0;
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px auto;
+        }
+
+        .temp-icon-wrapper i {
+            font-size: 2.5em;
+            color: #999999;
+        }
+
+        .status-info {
+            font-size: 0.9em;
+            margin: 10px 0;
+            border-top: 1px solid #EEEEEE;
+            padding-top: 10px;
+            color: #777777;
+        }
+
+        .status-info p:first-child {
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        /* BOTÓN INFERIOR */
+        .connect-button-container {
+            text-align: center;
+        }
+
+        .connect-button {
+            background-color: var(--color-acento-rojo);
+            color: var(--color-texto-claro);
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 4px 10px rgba(230, 57, 70, 0.4);
+            transition: background-color 0.2s;
+        }
+
+        .connect-button:hover {
+            background-color: #C02935;
+        }
+
+        .connect-button i {
+            margin-right: 10px;
+        }
+
+        /* FOOTER */
+        .footer {
+            text-align: center;
+            font-size: 0.75em;
+            color: #555555;
+            padding: 20px;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header-main">
+        <div class="logo-section">
+            <div class="logo">T</div>
+            <div class="title-section">
+                <h1>TUVN</h1>
+                <p>AUTOMATIZACIÓN E INSTRUMENTACIÓN</p>
+            </div>
+        </div>
+        <div class="status-section">
+            <button id="status-button">DESCONECTADO</button>
+        </div>
+    </header>
+
+    <div class="info-bar">
+        <span><i class="fas fa-user-graduate"></i> Estudiantes: Alcadilgo, Barahona, Chuqui</span>
+        <span id="date-time-info">
+            </span>
+    </div>
+
+    <main class="main-content">
+        <div class="monitoreo-header">
+            <h2>Estado de Monitoreo</h2>
+            <p>Valores de Temperatura en Tiempo Real | Max. Alerta: <span id="max-alerta">30.0</span>°C</p>
+        </div>
+
+        <div class="sensor-grid">
+            <div class="sensor-card">
+                <div class="card-header">
+                    <i class="fas fa-couch"></i> <span>Sala</span>
+                </div>
+                <div class="temp-icon-wrapper">
+                    <i class="fas fa-thermometer-half"></i>
+                </div>
+                <div class="temperature-display"><span id="s1">--</span>°C</div>
+                <div class="status-info">
+                    <p>Riesgo Térmico</p><p id="riesgo-s1">--%</p><p>Diferencia: <span id="dif-s1">--</span></p>
+                </div>
+            </div>
+
+            <div class="sensor-card">
+                <div class="card-header">
+                    <i class="fas fa-utensils"></i> <span>Cocina</span>
+                </div>
+                <div class="temp-icon-wrapper">
+                    <i class="fas fa-thermometer-half"></i>
+                </div>
+                <div class="temperature-display"><span id="s2">--</span>°C</div>
+                <div class="status-info">
+                    <p>Riesgo Térmico</p><p id="riesgo-s2">--%</p><p>Diferencia: <span id="dif-s2">--</span></p>
+                </div>
+            </div>
+
+            <div class="sensor-card">
+                <div class="card-header">
+                    <i class="fas fa-book"></i> <span>Biblioteca</span>
+                </div>
+                <div class="temp-icon-wrapper">
+                    <i class="fas fa-thermometer-half"></i>
+                </div>
+                <div class="temperature-display"><span id="s3">--</span>°C</div>
+                <div class="status-info">
+                    <p>Riesgo Térmico</p><p id="riesgo-s3">--%</p><p>Diferencia: <span id="dif-s3">--</span></p>
+                </div>
+            </div>
+
+            <div class="sensor-card">
+                <div class="card-header">
+                    <i class="fas fa-car"></i> <span>Garaje</span>
+                </div>
+                <div class="temp-icon-wrapper">
+                    <i class="fas fa-thermometer-half"></i>
+                </div>
+                <div class="temperature-display"><span id="s4">--</span>°C</div>
+                <div class="status-info">
+                    <p>Riesgo Térmico</p><p id="riesgo-s4">--%</p><p>Diferencia: <span id="dif-s4">--</span></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="connect-button-container">
+            <button class="connect-button" id="connect-firebase-button">
+                <i class="fas fa-fire"></i> INICIAR MONITOREO FIREBASE
+            </button>
+        </div>
+    </main>
+
+    <footer class="footer">
+        &copy; 2025 | Instituto Superior Tecnológico Vida Nueva | Desarrollado con Web Bluetooth API
+    </footer>
+
+    <script>
+        // ... Ver sección II ...
+    </script>
+
+</body>
+</html>
